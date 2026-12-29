@@ -1,0 +1,7 @@
+// Mixed Arabic/English lines: which parts must stay together, left to right.  node tests/bidi.test.mjs   (# = a formula)
+import fs from 'node:fs';
+const src = fs.readFileSync(new URL('../src/bidi.js', import.meta.url), 'utf8').split('function fixBidi')[0], runs = new Function(src + ';return bidiRuns')();
+const T = [['محتاجين 3 bits بس', ['3 bits']], ['دي Case 1 مش Case 2.', ['Case 1', 'Case 2']], ['في شابتر 3 master theorem', ['master theorem']], ['الـ loop 3 مرات', ['loop']], ['بتنادي # 3 مرات', []], ['كل # leaves تحت', ['# leaves']], ['عنوان: 0/1 Knapsack وليه', ['0/1 Knapsack']],
+  ['مش feasible: 4 jobs وبس', ['feasible', '4 jobs']], ['ده 3 + 4 = 7 صح', ['3 + 4 = 7']], ['من 2 لـ 5', []], ['مرحلة أولى (min, max) وبعدها', ['(min, max)']], ['الطريقة (merge وبعدها sort) هنا', ['merge', 'sort']], ['كل النص عربي', []], ['قيمة −1 معناها', ['−1']], ['مصفوفة 2×4 هنا', ['2×4']], ['المدى [2, 5] بس', ['[2, 5]']], ['a·T(n − b) + f(n)', ['a·T(n − b) + f(n)']], ['حل a·T(n/b) + n هنا', ['a·T(n/b) + n']], ['Sort first. Then scan.', ['Sort first. Then scan.']]];
+let bad = 0; for (const [s, want] of T) { const l = s.replace(/#/g, '\uE000'), got = runs(l).map(([a, b]) => l.slice(a, b).replace(/\uE000/g, '#')); if (got.join('|') !== want.join('|')) { bad++; console.log(s, '=>', got, 'expected', want); } }
+console.log(bad ? 'Mixed text FAILED' : `Mixed text OK (${T.length} lines).`); process.exitCode = bad ? 1 : 0;
