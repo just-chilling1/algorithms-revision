@@ -113,8 +113,8 @@ const V = {};
 V.home = () => {
   const qt = QUESTIONS.length, ok = Object.keys(S.answered).filter(id => QMAP.has(id) && S.answered[id].ok).length, km = CARDS.filter(k => S.mastered[k.id]).length, pct = Math.round((ok + km) / (qt + CARDS.length) * 100);
   const last = S.last && chOf(S.last), b = chOf('b'), nx = LEVELS[level()];
-  const card = c => { const p = prog(c); return `<button class="card chc" data-go="ch/${c.id}/summary"><span class="top"><span class="no">${chName(c)}</span><span style="font-size:28px" aria-hidden="true">${c.icon}</span></span><h3>${c.title}</h3><p>${c.desc}</p><span class="sm mut">${p.q} سؤال · ${p.k} كارت · ${c.examples.length} مثال · ${p.pct}%</span>${bar(p.pct)}</button>`; };
-  return `<div class="stack"><section class="hero"><span class="tag">${MAIN.length} محاضرات · ${MAIN.length} شباتر</span><h1>راجع Algorithms من غير ما تتوه</h1><p>شرح مفصّل لكل نقطة، أمثلة مشروحة خطوة خطوة، كروت، و${qt} سؤال بشرح لكل إجابة. كله من السلايدات والشيتات وبنفس العمق اللي أخدناه.</p><div class="row"><button class="btn p" data-go="ch/${last ? last.id : 1}/summary">${last ? 'كمّل ' + chName(last) : 'ابدأ من شابتر 1'}</button><button class="btn" data-go="exam">ادخل امتحان</button><button class="btn" data-go="capsule">كبسولة ليلة الامتحان</button></div></section>
+  const card = c => { const p = prog(c); return `<button class="card chc" data-go="ch/${c.id}/quick"><span class="top"><span class="no">${chName(c)}</span><span style="font-size:28px" aria-hidden="true">${c.icon}</span></span><h3>${c.title}</h3><p>${c.desc}</p><span class="sm mut">${p.q} سؤال · ${p.k} كارت · ${c.examples.length} مثال · ${p.pct}%</span>${bar(p.pct)}</button>`; };
+  return `<div class="stack"><section class="hero"><span class="tag">${MAIN.length} محاضرات · ${MAIN.length} شباتر</span><h1>راجع Algorithms من غير ما تتوه</h1><p>شرح مفصّل لكل نقطة، أمثلة مشروحة خطوة خطوة، كروت، و${qt} سؤال بشرح لكل إجابة. كله من السلايدات والشيتات وبنفس العمق اللي أخدناه.</p><div class="row"><button class="btn p" data-go="ch/${last ? last.id : 1}/quick">${last ? 'كمّل ' + chName(last) : 'ابدأ من شابتر 1'}</button><button class="btn" data-go="exam">ادخل امتحان</button><button class="btn" data-go="capsule">كبسولة ليلة الامتحان</button></div></section>
   <section class="g3 info"><div class="card blue"><b>امتحان 50 سؤال</b><span>35 اختيار من متعدد + 15 صح وغلط، في 75 دقيقة</span></div><div class="card blue"><b>كل الشباتر متوزعة بالتساوي</b><span>وكل مرة بيتسحب امتحان جديد عشوائي</span></div><div class="card blue"><b>غلطاتك بتتجمع لوحدها</b><span>في بنك الأخطاء لحد ما تحلها صح</span></div></section>
   <section class="card"><div class="row sp"><h2 class="h">تقدمك</h2><span class="mut">المستوى ${level()}: ${LEVELS[level() - 1][1]}${nx ? ` · باقي ${nx[0] - S.xp} XP للي بعده` : ''}</span></div><div style="margin-top:12px">${bar(pct)}</div><div class="stats">${[[pct + '%', 'من المادة'], [`${ok}/${qt}`, 'سؤال صح'], [`${km}/${CARDS.length}`, 'كارت متقن'], [Object.keys(S.mistakes).length, 'في بنك الأخطاء'], [S.history.length, 'اختبار خلصته']].map(([a, l]) => `<div class="stat"><b dir="ltr">${a}</b><span>${l}</span></div>`).join('')}</div></section>
   <h2 class="h">الشباتر</h2><section class="g3">${MAIN.map(card).join('')}</section>
@@ -122,18 +122,21 @@ V.home = () => {
   <h2 class="h">الأوسمة</h2><section class="g3">${BADGES.map(([id, e, n, d]) => `<div class="badge ${S.badges[id] ? '' : 'off'}"><span class="e" aria-hidden="true">${e}</span><div><b>${n}</b><span>${d}${S.badges[id] ? ' · اتفتح' : ''}</span></div></div>`).join('')}</section>
   <div><button class="btn d" data-act="reset">امسح كل تقدمي</button></div></div>`;
 };
-const TABS = [['summary', 'الشرح'], ['cards', 'الكروت'], ['examples', 'أمثلة محلولة'], ['questions', 'الأسئلة']];
+const TABS = [['quick', 'الطرق بسرعة'], ['summary', 'الشرح'], ['cards', 'الكروت'], ['examples', 'أمثلة محلولة'], ['questions', 'الأسئلة']];
 V.ch = (id, tab) => {
-  const c = chOf(id) || MAIN[0]; tab = TABS.some(t => t[0] === tab) ? tab : 'summary';
+  const c = chOf(id) || MAIN[0]; tab = TABS.some(t => t[0] === tab) ? tab : 'quick'; if (tab === 'quick' && !QUICK[c.id]) tab = 'summary';
   const p = prog(c), all = CHAPTERS, ix = all.indexOf(c);
-  const step = (d, l) => all[ix + d] ? `<button class="btn" data-go="ch/${all[ix + d].id}/summary">${l}: ${chName(all[ix + d])}</button>` : '<span></span>';
+  const step = (d, l) => all[ix + d] ? `<button class="btn" data-go="ch/${all[ix + d].id}/quick">${l}: ${chName(all[ix + d])}</button>` : '<span></span>';
   return `<div class="stack"><section class="ban"><div class="row sp"><span class="sm">${chName(c)} · ${c.src}</span><button class="btn s" data-act="chtest" data-ch="${c.id}">اختبر نفسك في ${c.id === 'b' ? 'البونص' : 'الشابتر'}</button></div><h1>${c.title}</h1><p>${c.desc}</p><p class="sm">${p.ok} من ${p.q} سؤال · ${p.km} من ${p.k} كارت</p></section>
-  <div class="tabs" role="tablist" aria-label="أقسام الشابتر">${TABS.map(([k, l]) => `<button class="tab" role="tab" id="tab-${k}" aria-controls="panel" aria-selected="${k === tab}" tabindex="${k === tab ? 0 : -1}" data-go="ch/${c.id}/${k}">${l}</button>`).join('')}</div>
+  <div class="tabs" role="tablist" aria-label="أقسام الشابتر">${TABS.filter(([k]) => k !== 'quick' || QUICK[c.id]).map(([k, l]) => `<button class="tab" role="tab" id="tab-${k}" aria-controls="panel" aria-selected="${k === tab}" tabindex="${k === tab ? 0 : -1}" data-go="ch/${c.id}/${k}">${l}</button>`).join('')}</div>
   <div role="tabpanel" id="panel" aria-labelledby="tab-${tab}" class="stack">${T[tab](c)}</div><div class="row sp">${step(-1, 'السابق')}${step(1, 'التالي')}</div></div>`;
 };
 const exSteps = st => st.map((s, j) => `<div class="step"><b>${j + 1}</b><div>${fmt(s)}</div></div>`).join('');
 const exFull = x => `<details class="exd" open><summary><span class="ex-tag">مثال</span><span class="ex-t">${fmt(x.t)}</span><span class="chip src">${x.src}</span></summary><div class="exd-b"><div>${fmt(x.q)}</div>${fmt(BOX('why', 'بنفكر إزاي؟', x.idea))}${exSteps(x.steps)}${fmt(BOX('exam', 'اللي تطلع بيه', x.end))}</div></details>`;
 const T = {
+  quick: c => { const q = QUICK[c.id];
+    return `<nav class="card toc" id="toc" aria-label="الطرق"><h2 class="h">كل الطرق بسرعة</h2><p class="mut">كل طريقة في كام خطوة ومثال صغير. عايز تفاصيل أكتر؟ افتح "الشرح".</p><div class="pills">${q.map((m, i) => `<button class="tl" data-act="toc" data-to="m-${i}">${fmt(m[0])}</button>`).join('')}</div></nav>`
+      + q.map(([n, w, st, ex, t], i) => `<section class="card sum" id="m-${i}"><h3>${fmt(n)}</h3><p>${fmt(w)}</p><ol>${st.map(x => `<li>${fmt(x)}</li>`).join('')}</ol>${fmt(BOX('why', 'مثال سريع', ex))}${t ? `<p><b>الوقت:</b> ${fmt(t)}</p>` : ''}<button class="tl up" data-act="toc" data-to="toc">↑ كل الطرق</button></section>`).join(''); },
   summary: c => {
     const has = c.notes && c.notes.length;
     const toc = Object.entries(c.topics).map(([k, l]) => { const ss = c.summary.map((s, i) => [s, i]).filter(([s]) => s.topic === k); return ss.length ? `<li><b>${l}</b><div class="pills">${ss.map(([s, i]) => `<button class="tl" data-act="toc" data-to="sec-${i}">${fmt(s.h)}</button>`).join('')}</div></li>` : ''; }).join('');
@@ -235,7 +238,7 @@ function examRes() {
 function drawNav() {
   document.documentElement.dataset.theme = S.theme;
   const n = Object.keys(S.mistakes).filter(id => QMAP.has(id)).length, cur = route[0];
-  const L = [['home', 'الرئيسية'], [`ch/${S.last || 1}/summary`, 'الشباتر'], ['capsule', 'الكبسولة'], ['mistakes', `بنك الأخطاء${n ? `<span class="cnt">${n}</span>` : ''}`], ['exam', E ? 'كمّل الامتحان' : 'الامتحانات']];
+  const L = [['home', 'الرئيسية'], [`ch/${S.last || 1}/quick`, 'الشباتر'], ['capsule', 'الكبسولة'], ['mistakes', `بنك الأخطاء${n ? `<span class="cnt">${n}</span>` : ''}`], ['exam', E ? 'كمّل الامتحان' : 'الامتحانات']];
   $('#navlinks').innerHTML = L.map(([r, l]) => `<button data-go="${r}" ${r.split('/')[0] === cur ? 'aria-current="page"' : ''}>${l}</button>`).join('');
   $('#xpPill').textContent = `${LEVELS[level() - 1][1]} · ${S.xp} XP`;
   const t = $('#btnTheme'), s = $('#btnSound');
